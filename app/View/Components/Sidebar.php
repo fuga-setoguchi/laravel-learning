@@ -21,6 +21,7 @@ final class Sidebar extends Component
             new MenuItem('ホーム', 'home', 'home', ['home']),
             new MenuItem('カリキュラム', 'curriculum', 'book', ['curriculum', 'lessons.*']),
             new MenuItem('復習', 'review.show', 'review', ['review.*']),
+            new MenuItem('学習記録', 'records', 'database', ['records']),
         ];
     }
 

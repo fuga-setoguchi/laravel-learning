@@ -37,11 +37,11 @@ function menuItems(string $html): array
     return $items;
 }
 
-it('LAYOUT-T01 メニューに、ホーム・カリキュラム・復習がこの順でリンクとして表示される', function (): void {
+it('LAYOUT-T01 メニューに、ホーム・カリキュラム・復習・学習記録がこの順でリンクとして表示される', function (): void {
     $items = menuItems($this->get(route('home'))->assertOk()->getContent() ?: '');
 
-    expect(array_column($items, 'label'))->toBe(['ホーム', 'カリキュラム', '復習'])
-        ->and(array_column($items, 'href'))->toBe([route('home'), route('curriculum'), route('review.show')]);
+    expect(array_column($items, 'label'))->toBe(['ホーム', 'カリキュラム', '復習', '学習記録'])
+        ->and(array_column($items, 'href'))->toBe([route('home'), route('curriculum'), route('review.show'), route('records')]);
 });
 
 it('LAYOUT-T02 今いる画面の項目だけが選択中になる', function (string $page, string $current): void {
@@ -56,6 +56,7 @@ it('LAYOUT-T02 今いる画面の項目だけが選択中になる', function (s
     'カリキュラム' => ['curriculum', 'カリキュラム'],
     'レッスン' => ['lesson', 'カリキュラム'],
     '復習' => ['review.show', '復習'],
+    '学習記録' => ['records', '学習記録'],
 ]);
 
 it('LAYOUT-T03 メニュー項目ごとに、読み上げないアイコンが表示される', function (): void {

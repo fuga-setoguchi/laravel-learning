@@ -39,6 +39,13 @@ it('ENV-T03 テストの接続先がテスト用DB（pgsql の testing）であ�
         ->and(DB::connection()->getDatabaseName())->toBe('testing');
 });
 
+it('ENV-T04 学習記録の SQL を実行する読み取り専用の接続も、テスト用DB（testing）につながる', function (): void {
+    expect(DB::connection('pgsql_reader')->getDatabaseName())->toBe('testing')
+        ->and(DB::connection('pgsql_reader')->selectOne('SELECT current_database() AS name')->name)->toBe('testing');
+
+    DB::purge('pgsql_reader');
+});
+
 it('アプリのタイムゾーンが Asia/Tokyo で、日付が CarbonImmutable である', function (): void {
     expect(config('app.timezone'))->toBe('Asia/Tokyo')
         ->and(now())->toBeInstanceOf(CarbonImmutable::class);

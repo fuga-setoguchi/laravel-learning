@@ -25,9 +25,12 @@ abstract class TestCase extends BaseTestCase
         $connection = $config->get('database.default');
         $database = $config->get("database.connections.{$connection}.database");
 
-        if ($connection !== 'pgsql' || $database !== 'testing') {
+        // 学習記録の SQL を実行する読み取り専用の接続も、テスト用DBにつながっていること（ENV-T04）
+        $readerDatabase = $config->get('database.connections.pgsql_reader.database');
+
+        if ($connection !== 'pgsql' || $database !== 'testing' || $readerDatabase !== 'testing') {
             throw new RuntimeException(
-                'テストの接続先がテスト用DB（pgsql の testing）ではありません（'.var_export($connection, true).' / '.var_export($database, true).'）。'
+                'テストの接続先がテスト用DB（pgsql の testing）ではありません（'.var_export($connection, true).' / '.var_export($database, true).' / pgsql_reader: '.var_export($readerDatabase, true).'）。'
                 .'php artisan config:clear を実行してから、もう一度テストしてください。'
             );
         }

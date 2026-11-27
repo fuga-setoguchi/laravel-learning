@@ -188,7 +188,7 @@ chapters 1─* lessons 1─* lesson_sources
 | --- | --- |
 | ユーザー名 | `learning_reader`（`DB_READER_USERNAME` で変えられる） |
 | パスワード | 既定は固定値（`config/database.php` の `pgsql_reader`。`DB_READER_PASSWORD` で変えられる）。`app` / `secret` と同じく、ローカル専用で `127.0.0.1` でだけ待ち受けるため、固定値でよい（[方式設計書](02_architecture.md) 4.1） |
-| 属性 | `LOGIN`、`NOSUPERUSER`、`NOCREATEDB`、`NOCREATEROLE`、`NOREPLICATION`、`NOBYPASSRLS`、`CONNECTION LIMIT 5` |
+| 属性 | `LOGIN`、`NOSUPERUSER`、`NOCREATEDB`、`NOCREATEROLE`、`NOREPLICATION`、`NOBYPASSRLS`、`CONNECTION LIMIT 20`（1回の表示で2回つなぐ。切った接続が PostgreSQL 側で片付くまでの間も、つなげるよう余裕を持たせる） |
 | ユーザーの既定の設定 | `default_transaction_read_only = on`、`statement_timeout = 5s`（アプリの設定を誤っても、読み取り専用・時間の上限が効くようにする） |
 | 権限 | `public` スキーマの `USAGE`、全テーブルの `SELECT` だけ。これから作るテーブルにも `SELECT` を付ける（`ALTER DEFAULT PRIVILEGES FOR ROLE <マイグレーションを実行するユーザー> IN SCHEMA public GRANT SELECT ON TABLES`） |
 | 持たない権限 | テーブルへの `INSERT`・`UPDATE`・`DELETE`・`TRUNCATE`、テーブルの作成・変更。スーパーユーザーや `pg_read_server_files`・`pg_execute_server_program` などの特別な権限（サーバー上のファイルの読み書き・コマンドの実行に必要） |

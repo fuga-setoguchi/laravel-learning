@@ -22,4 +22,20 @@ return [
     */
     'docs_source_base' => 'https://raw.githubusercontent.com/laravel/docs',
 
+    /*
+    | 学習記録（SQL）の上限（docs/screens/SCR-05_records.md 6章）
+    */
+    'records' => [
+        'connection' => 'pgsql_reader',
+        'timeout_ms' => 5000,
+        'max_rows' => 500,
+        'max_length' => 4000,
+    ],
+
+    /*
+    | 受け付けるホスト名（docs/02_architecture.md 6章）。ポートは問わない。
+    | これ以外の Host のリクエストは 400 にする（DNS リバインディング対策）
+    */
+    'allowed_hosts' => ['127.0.0.1', 'localhost'],
+
 ];
