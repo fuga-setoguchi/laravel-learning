@@ -27,7 +27,7 @@
 
         @yield('content')
     </main>
-    {{-- JavaScript はコードのハイライトにだけ使う。読み込めなくてもコードはそのまま読める --}}
+    {{-- JavaScript はコードのハイライトと、学習記録の画面のコピーにだけ使う（docs/01_requirements.md NFR-02）。読み込めなくても画面は使える --}}
     <script src="{{ asset('vendor/highlight/highlight.min.js') }}"></script>
     <script>
         if (window.hljs) {
@@ -35,5 +35,6 @@
             hljs.highlightAll();
         }
     </script>
+    @stack('scripts')
 </body>
 </html>

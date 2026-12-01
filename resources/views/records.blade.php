@@ -17,7 +17,12 @@
             <form method="GET" action="{{ route('records') }}">
                 <label for="sql">SQL</label>
                 <textarea id="sql" name="sql" rows="8" maxlength="{{ $maxLength }}" spellcheck="false" class="records-sql">{{ $sql }}</textarea>
-                <button type="submit">実行する</button>
+                <div class="records-run">
+                    <button type="submit">実行する</button>
+                    @if ($executedAt !== null)
+                        <span role="status">{{ $executedAt }} に実行しました</span>
+                    @endif
+                </div>
             </form>
 
             @if ($result instanceof \App\Records\QueryError)
@@ -85,13 +90,13 @@
                 @endif
                 @foreach ($tables as $table)
                     <details @if ($table->open) open @endif>
-                        <summary><strong>{{ $table->name }}</strong>（{{ count($table->columns) }}）</summary>
+                        <summary><strong><button type="button" class="records-copy" data-copy="{{ $table->name }}" title="クリックでコピー">{{ $table->name }}</button></strong>（{{ count($table->columns) }}）</summary>
                         <ul>
                             @foreach ($table->columns as $column)
                                 <li>
-                                    {{ $column->name }} <small>{{ $column->type }}</small>
+                                    <button type="button" class="records-copy" data-copy="{{ $column->name }}" title="クリックでコピー">{{ $column->name }}</button> <small>{{ $column->type }}</small>
                                     @if ($column->reference !== null)
-                                        <br><small>→ {{ $column->reference }}</small>
+                                        <br><small>→ <button type="button" class="records-copy" data-copy="{{ $column->reference }}" title="クリックでコピー">{{ $column->reference }}</button></small>
                                     @endif
                                     @if ($column->values !== [])
                                         <br><small>{{ implode(' | ', $column->values) }}</small>
@@ -107,4 +112,11 @@
             </div>
         </section>
     </div>
+
+    {{-- コピーしたことを知らせる領域（4.1.2）。読み上げにも伝わる --}}
+    <p id="records-copy-status" class="records-copy-status" role="status" aria-live="polite"></p>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/records-copy.js') }}"></script>
+@endpush

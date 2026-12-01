@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\ReviewResult;
 use App\Records\SampleQueries;
+use Carbon\CarbonImmutable;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Database\QueryException;
@@ -298,4 +299,33 @@ it('SCR-05-T27 段階ごとの問題数は、段階1〜6 と次の復習まで�
         'columns' => ['段階', '次の復習まで（日）', '問題数'],
         'rows' => [['1', '1', '0'], ['2', '3', '0'], ['3', '7', '0'], ['4', '14', '0'], ['5', '30', '0'], ['6', '60', '0']],
     ]);
+});
+
+it('SCR-05-T28 テーブル名・列名・参照先は、クリックでコピーするボタンになっている', function (): void {
+    $response = $this->get(route('records'));
+    $panel = schemaPanel($response);
+    $copies = [];
+    foreach ($panel->querySelectorAll('button[data-copy]') as $button) {
+        $copies[] = $button->getAttribute('data-copy');
+    }
+
+    expect($copies)->toContain('review_logs', 'answered_on', 'questions.id')
+        ->not->toContain('date', 'varchar');
+
+    $response->assertSee(asset('js/records-copy.js'), false)
+        ->assertSee('id="records-copy-status"', false)
+        ->assertSee('role="status"', false);
+
+    // ほかの画面では、コピーのスクリプトを読み込まない
+    $this->get(route('home'))->assertDontSee('records-copy.js');
+});
+
+it('SCR-05-T29 SQL を実行したときは、実行した時刻を表示する', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-01 09:15:30', 'Asia/Tokyo'));
+
+    runSql('SELECT 1 AS a')->assertSee('09:15:30 に実行しました');
+    runSql('SELEC 1')->assertSee('09:15:30 に実行しました');
+
+    $this->get(route('records'))->assertDontSee('に実行しました');
+    runSql('SELECT '.str_repeat('1', 3994))->assertDontSee('に実行しました');
 });

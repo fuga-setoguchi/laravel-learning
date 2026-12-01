@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Records\QueryError;
+use App\Records\QueryResult;
 use App\Records\ReadOnlyQueryRunner;
 use App\Records\SampleQueries;
 use App\Records\SchemaReader;
@@ -30,9 +32,14 @@ class RecordsController extends Controller
             $schemaError = $e->getMessage();
         }
 
+        $result = $runner->run($sql);
+        // SQL を実行したときだけ、実行した時刻を表示する（4章 No.2）
+        $executed = $result instanceof QueryResult || ($result instanceof QueryError && $result->executed);
+
         return view('records', [
             'sql' => $sql,
-            'result' => $runner->run($sql),
+            'result' => $result,
+            'executedAt' => $executed ? now()->format('H:i:s') : null,
             'tables' => $tables,
             'schemaError' => $schemaError,
             'samples' => SampleQueries::all(),

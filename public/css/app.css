@@ -179,8 +179,63 @@ body > main {
     vertical-align: middle;
 }
 
+/*
+ * クリックでコピーするテーブル名・列名・参照先（4.1.2）。Pico のボタンの見た目を外し、ふつうの文字に近くする。
+ * JavaScript が動かなくても、1回のクリックで名前全体が選ばれる（user-select: all）
+ */
+.records-copy {
+    all: unset;
+    cursor: copy;
+    user-select: all;
+    border-radius: 0.2rem;
+}
+
+.records-copy:hover {
+    text-decoration: underline dotted;
+    color: var(--pico-primary);
+}
+
+.records-copy:focus-visible {
+    outline: 2px solid var(--pico-primary-focus);
+    outline-offset: 1px;
+}
+
+/* コピーしたことを、画面の右下に短く表示する。空のときは表示しない */
+.records-copy-status {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 10;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--pico-border-radius);
+    background-color: var(--pico-contrast-background);
+    color: var(--pico-contrast-inverse);
+    font-size: 0.875rem;
+}
+
+.records-copy-status:empty {
+    display: none;
+}
+
 .records-sql {
     font-family: var(--pico-font-family-monospace);
+}
+
+/* 「実行する」ボタンの横に、実行した時刻を並べる */
+.records-run {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.records-run button {
+    margin-bottom: 0;
+}
+
+.records-run [role="status"] {
+    color: var(--pico-muted-color);
 }
 
 .records-error {

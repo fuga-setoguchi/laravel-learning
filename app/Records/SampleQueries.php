@@ -66,14 +66,16 @@ final class SampleQueries
                 GROUP BY s.stage, s.interval_days
                 ORDER BY s.stage
                 SQL),
-            new SampleQuery('今後7日間の復習予定', <<<'SQL'
-                SELECT next_review_on AS "復習日",
+            // 期限を過ぎた問題は今日の行にまとめる（ホームの「今日の復習」とそろえる）。再出題は予定ではないため含めない
+            new SampleQuery('今後7日間の復習予定（期限を過ぎた分は今日に含める。再出題は含まない）', <<<'SQL'
+                SELECT greatest(r.next_review_on, (now() AT TIME ZONE 'Asia/Tokyo')::date) AS "復習日",
                        count(*) AS "問題数"
-                FROM review_states
-                WHERE next_review_on BETWEEN (now() AT TIME ZONE 'Asia/Tokyo')::date
-                                         AND (now() AT TIME ZONE 'Asia/Tokyo')::date + 6
-                GROUP BY next_review_on
-                ORDER BY next_review_on
+                FROM review_states r
+                JOIN questions q ON q.id = r.question_id AND q.retired_at IS NULL
+                JOIN lessons l ON l.id = q.lesson_id AND l.retired_at IS NULL
+                WHERE r.next_review_on <= (now() AT TIME ZONE 'Asia/Tokyo')::date + 6
+                GROUP BY 1
+                ORDER BY 1
                 SQL),
             new SampleQuery('章ごとのレッスンの完了数', <<<'SQL'
                 SELECT c.id AS "章",

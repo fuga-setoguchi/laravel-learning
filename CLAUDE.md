@@ -26,5 +26,5 @@ Laravel学習アプリ（ローカル専用・1人利用）。Laravel 13 / PHP 8
 ## 構成
 
 - 処理の置き場所は [docs/02_architecture.md](docs/02_architecture.md) 3.1 に従う（Controller は薄く、ユースケースは `app/Actions`、復習の計算は `app/Review` の純粋なクラス）
-- 画面は Blade のみ。JavaScript はコードのハイライト以外に使わない。状態を変える操作は POST → リダイレクト（PRG）
+- 画面は Blade のみ。JavaScript は、コードのハイライトと、学習記録の画面（SCR-05）のテーブル名・列名のコピー以外に使わない。状態を変える操作は POST → リダイレクト（PRG）
 - テストの方針は [docs/tests/README.md](docs/tests/README.md)

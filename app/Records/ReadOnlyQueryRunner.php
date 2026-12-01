@@ -27,13 +27,13 @@ final class ReadOnlyQueryRunner
 
         $maxLength = config()->integer('learning.records.max_length');
         if (mb_strlen($sql) > $maxLength) {
-            return new QueryError(__('records.too_long', ['max' => $maxLength]));
+            return new QueryError(__('records.too_long', ['max' => $maxLength]), executed: false);
         }
 
         try {
             return $this->session->run(fn (PDO $pdo): QueryResult => $this->execute($pdo, $sql));
         } catch (UnsafeReaderConnection $e) {
-            return new QueryError($e->getMessage());
+            return new QueryError($e->getMessage(), executed: false);
         } catch (PDOException $e) {
             return $this->error($e);
         }
