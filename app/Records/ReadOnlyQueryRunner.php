@@ -32,7 +32,7 @@ final class ReadOnlyQueryRunner
 
         try {
             return $this->session->run(fn (PDO $pdo): QueryResult => $this->execute($pdo, $sql));
-        } catch (UnsafeReaderConnection $e) {
+        } catch (ReaderUnavailable|UnsafeReaderConnection $e) {
             return new QueryError($e->getMessage(), executed: false);
         } catch (PDOException $e) {
             return $this->error($e);

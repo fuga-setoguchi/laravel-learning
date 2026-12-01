@@ -44,6 +44,7 @@ final class SchemaReader
     /**
      * @return list<TableSchema>
      *
+     * @throws ReaderUnavailable
      * @throws UnsafeReaderConnection
      */
     public function tables(): array

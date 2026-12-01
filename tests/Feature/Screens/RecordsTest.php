@@ -329,3 +329,14 @@ it('SCR-05-T29 SQL を実行したときは、実行した時刻を表示する'
     $this->get(route('records'))->assertDontSee('に実行しました');
     runSql('SELECT '.str_repeat('1', 3994))->assertDontSee('に実行しました');
 });
+
+it('SCR-05-T30 読み取り専用の接続につなげないときも、画面はエラーにせず、理由だけを表示する', function (): void {
+    config(['database.connections.pgsql_reader.password' => 'wrong-password']);
+
+    foreach ([$this->get(route('records')), runSql('SELECT 1 AS a')] as $response) {
+        $response->assertOk()
+            ->assertSee('読み取り専用の接続につなげませんでした。')
+            ->assertDontSee('learning_reader')
+            ->assertDontSee('に実行しました');
+    }
+});

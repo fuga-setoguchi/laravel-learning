@@ -99,6 +99,7 @@ app/
 │   ├── ReaderSession.php                       # 読み取り専用の接続で、トランザクション・時間の上限・接続先の確認・ロールバックを行う
 │   ├── ReadOnlyQueryRunner.php                 # 利用者の SQL を包んで、ReaderSession の中で実行する
 │   ├── QueryResult.php / QueryError.php        # 実行の結果（列名・行・上限を超えたか・時間）、エラー（SQLSTATE・文言）
+│   ├── UnsafeReaderConnection.php / ReaderUnavailable.php  # 接続先がスーパーユーザー・別の DB だった、接続につなげなかった
 │   ├── SchemaReader.php / TableSchema.php / ColumnSchema.php  # テーブルと列の一覧（information_schema・pg_constraint）
 │   └── SampleQueries.php / SampleQuery.php     # サンプルのクエリ（見出しと SQL）
 ├── View/

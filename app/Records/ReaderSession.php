@@ -24,14 +24,21 @@ final class ReaderSession
      * @param  Closure(PDO): T  $callback
      * @return T
      *
+     * @throws ReaderUnavailable 読み取り専用の接続につなげなかったとき
      * @throws UnsafeReaderConnection 接続先がスーパーユーザーか、別の DB のとき
-     * @throws PDOException 接続や SQL の実行に失敗したとき（PDO はエラーを例外で返す設定）
+     * @throws PDOException SQL の実行に失敗したとき（PDO はエラーを例外で返す設定）
      */
     public function run(Closure $callback): mixed
     {
         $name = config()->string('learning.records.connection');
         // 列名と行を自分で読むため、Laravel の select() ではなく PDO を使う（6.2）
-        $pdo = DB::connection($name)->getPdo();
+        try {
+            $pdo = DB::connection($name)->getPdo();
+        } catch (PDOException $e) {
+            DB::purge($name);
+
+            throw new ReaderUnavailable(__('records.unavailable'), previous: $e);
+        }
 
         try {
             $pdo->beginTransaction();
