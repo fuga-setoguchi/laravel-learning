@@ -101,6 +101,26 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        /*
+        | 学習記録の画面（SCR-05）で、利用者が書いた SQL を実行する読み取り専用の接続
+        | （docs/02_architecture.md 4.4、docs/03_database.md 6章）。
+        | 接続先の DB は pgsql と同じ。ユーザーは SELECT しかできない learning_reader。
+        | パスワードは app / secret と同じく、ローカル専用のため固定値でよい（docs/02_architecture.md 4.1）
+        */
+        'pgsql_reader' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '5432'),
+            'database' => env('DB_DATABASE', 'laravel'),
+            'username' => env('DB_READER_USERNAME', 'learning_reader'),
+            'password' => env('DB_READER_PASSWORD', 'reader-secret'),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

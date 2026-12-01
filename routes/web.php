@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LessonController;
+use App\Http\Controllers\RecordsController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,3 +28,6 @@ Route::controller(ReviewController::class)->prefix('review')->name('review.')->g
     Route::post('answers', 'store')->name('answers.store');
     Route::get('answers/{reviewLog}', 'result')->name('answers.show');
 });
+
+// SCR-05 学習記録（SQL）（docs/screens/SCR-05_records.md）
+Route::get('records', RecordsController::class)->name('records');

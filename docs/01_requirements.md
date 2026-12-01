@@ -57,7 +57,7 @@ Laravelの概念・設計判断・ベストプラクティスを、想起練習�
 | ID | 区分 | 要件 |
 | --- | --- | --- |
 | NFR-01 | 環境 | PHP・Composer・Docker（DBのみ）で起動できる。Node.jsは不要 |
-| NFR-02 | 画面 | Bladeのサーバーサイドレンダリングのみ。1操作1画面遷移、POST後はリダイレクト（PRG）。JavaScriptはコードのハイライトにのみ使う |
+| NFR-02 | 画面 | Bladeのサーバーサイドレンダリングのみ。1操作1画面遷移、POST後はリダイレクト（PRG）。JavaScriptは、コードのハイライトと、学習記録の画面（SCR-05）のテーブル名・列名のクリップボードへのコピーにのみ使う。どちらも JavaScript が動かなくても、画面の操作はすべてできる |
 | NFR-03 | 再開性 | 復習・レッスンの途中でブラウザを閉じたり再読み込みしても、続きから正しく再開できる（出題順をセッションに保持しない） |
 | NFR-04 | 型安全 | 全PHPファイルで `declare(strict_types=1)` と型宣言。Larastanはレベル max |
 | NFR-05 | 品質 | Pint・Larastan・PestをGitHub Actionsで実行する |

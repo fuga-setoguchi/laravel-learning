@@ -41,6 +41,7 @@
 | Markdown | league/commonmark（`Str::markdown`） | Laravel同梱 | 本文・問題文の表示 |
 | front matter | league/commonmark の FrontMatterExtension + symfony/yaml（`composer require symfony/yaml` が必要） | | 教材ファイルの解析 |
 | ハイライト | highlight.js（common ビルドと github / github-dark の配色。`public/vendor/highlight/` に同梱） | 11.11.1 | 本文中のコード表示 |
+| コピー | 自作の小さなスクリプト（`public/js/records-copy.js`）。ブラウザの Clipboard API を使う | | 学習記録の画面（SCR-05）で、テーブル名・列名・参照先をクリックでコピーする。読み込むのはこの画面だけ |
 | 静的解析 | Larastan | 3.x（level max） | `parseModelCastsMethod: true`（モデルの `casts()` の中身を読み、Enum・日付のキャスト後の型で解析する。既定では戻り値の型 `array` しか見ず、キャストが無視される） |
 | 整形 | Laravel Pint | `laravel` プリセット + `declare_strict_types` | |
 | テスト | Pest | 5.x | |
@@ -95,10 +96,11 @@ app/
 │   │                                           # LessonController, ReviewController, RecordsController
 │   └── Requests/SubmitReviewAnswerRequest.php
 ├── Records/                                    # 学習記録（SQL）（SCR-05）
-│   ├── ReadOnlyQueryRunner.php                 # 利用者の SQL を、読み取り専用のユーザー・トランザクションで実行する
+│   ├── ReaderSession.php                       # 読み取り専用の接続で、トランザクション・時間の上限・接続先の確認・ロールバックを行う
+│   ├── ReadOnlyQueryRunner.php                 # 利用者の SQL を包んで、ReaderSession の中で実行する
 │   ├── QueryResult.php / QueryError.php        # 実行の結果（列名・行・上限を超えたか・時間）、エラー（SQLSTATE・文言）
-│   ├── SchemaReader.php                        # テーブルと列の一覧（information_schema）
-│   └── SampleQueries.php                       # サンプルのクエリ（見出しと SQL）
+│   ├── SchemaReader.php / TableSchema.php / ColumnSchema.php  # テーブルと列の一覧（information_schema・pg_constraint）
+│   └── SampleQueries.php / SampleQuery.php     # サンプルのクエリ（見出しと SQL）
 ├── View/
 │   ├── MenuItem.php                            # メニュー項目（メニュー名・ルート名・アイコン名・選択中にするルート名）
 │   └── Components/Sidebar.php / Icon.php       # 左のメニュー（項目の一覧を持つ）、インラインSVGのアイコン（LAYOUT）

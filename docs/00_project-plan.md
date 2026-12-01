@@ -261,7 +261,7 @@ MVPは画面4つ、コマンド1つ、テーブル8つで構成する。詳細�
 | 画面 | Blade | サーバーサイドレンダリング。フォーム送信と画面遷移で構成し、答えの開閉は `<details>` で行う |
 | DB | PostgreSQL（Docker） | 型と制約が厳密で、実務に近い環境でLaravelのDB設計を学べるため。DBだけをDockerで動かし、PHPはローカルで動かす |
 | Markdown | Laravel標準のMarkdown変換（league/commonmark） | 教材本文の表示 |
-| コードのハイライト | highlight.js（CDNから読み込み、Node.js不要） | 本文中のコード表示。JavaScriptを使うのはこの表示用途のみとする |
+| コードのハイライト | highlight.js（CDNから読み込み、Node.js不要） | 本文中のコード表示。JavaScriptを使うのは、この表示用途と、学習記録の画面（SCR-05）のテーブル名・列名のコピーのみとする |
 | 静的解析・整形 | Larastan / Laravel Pint | 型チェック、コード規約 |
 | テスト | Pest | 機能テスト・単体テスト |
 | CI | GitHub Actions | 静的解析・テストの自動実行 |

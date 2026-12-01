@@ -124,3 +124,31 @@ it('DB-T07 レッスン・問題を削除すると、出典・選択肢も削除
         ->and(QuestionChoice::count())->toBe(0)
         ->and(Chapter::count())->toBe(2);
 });
+
+it('DB-T17 learning_reader はログインでき、スーパーユーザーでなく、テーブルには SELECT の権限だけがある', function (): void {
+    $role = DB::selectOne('SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname = ?', ['learning_reader']);
+
+    expect($role)->not->toBeNull()
+        ->and($role->rolcanlogin)->toBeTrue()
+        ->and($role->rolsuper)->toBeFalse()
+        ->and($role->rolcreatedb)->toBeFalse()
+        ->and($role->rolcreaterole)->toBeFalse();
+
+    $tables = ['chapters', 'lessons', 'lesson_sources', 'questions', 'question_choices', 'lesson_progress', 'review_states', 'review_logs'];
+    foreach ($tables as $table) {
+        $privilege = fn (string $type): bool => DB::selectOne('SELECT has_table_privilege(?, ?, ?) AS ok', ['learning_reader', $table, $type])->ok;
+
+        expect($privilege('SELECT'))->toBeTrue("{$table} を SELECT できない");
+        foreach (['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'] as $type) {
+            expect($privilege($type))->toBeFalse("{$table} に {$type} の権限がある");
+        }
+    }
+});
+
+it('DB-T18 learning_reader がすでにあっても、ユーザーを作るマイグレーションをもう一度実行できる', function (): void {
+    $migration = require database_path('migrations/2026_11_27_000001_create_learning_reader_role.php');
+
+    $migration->up();
+
+    expect(DB::selectOne('SELECT count(*) AS n FROM pg_roles WHERE rolname = ?', ['learning_reader'])->n)->toBe(1);
+});

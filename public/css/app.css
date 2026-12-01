@@ -118,3 +118,178 @@ body > main {
         padding-top: 3rem;
     }
 }
+
+/*
+ * SCR-05 学習記録（SQL）（docs/screens/SCR-05_records.md 3章・4章）。
+ * 狭い画面: 見出し → テーブルと列 → 入力欄と結果 の順に縦に並べる。
+ * 広い画面: 左に見出しと入力欄と結果、右にテーブルと列を、本文の上端から画面の下端までの高さで固定する。
+ */
+.records-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "title"
+        "schema"
+        "main";
+}
+
+.records-title {
+    grid-area: title;
+}
+
+.records-main {
+    grid-area: main;
+}
+
+.records-schema {
+    grid-area: schema;
+    font-size: 0.8rem;
+}
+
+/* 見出し「テーブルと列」の高さを決めておく（広い画面で、一覧の高さを計算するため） */
+.records-schema > h2 {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    margin: 0 0 0.5rem;
+}
+
+.records-schema ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1rem;
+}
+
+.records-schema li {
+    margin: 0;
+    list-style: none;
+    line-height: 1.4;
+}
+
+.records-schema small {
+    color: var(--pico-muted-color);
+}
+
+.records-schema details {
+    margin-bottom: 0.25rem;
+}
+
+/* Pico は開閉の印（>）を行の右端に置くため、画面が広いと見出しから離れる。見出しのすぐ横に置く */
+.records-samples > summary::after {
+    display: inline-block;
+    float: none;
+    vertical-align: middle;
+}
+
+/*
+ * クリックでコピーするテーブル名・列名・参照先（4.1.2）。Pico のボタンの見た目を外し、ふつうの文字に近くする。
+ * JavaScript が動かなくても、1回のクリックで名前全体が選ばれる（user-select: all）
+ */
+.records-copy {
+    all: unset;
+    cursor: copy;
+    user-select: all;
+    border-radius: 0.2rem;
+}
+
+.records-copy:hover {
+    text-decoration: underline dotted;
+    color: var(--pico-primary);
+}
+
+.records-copy:focus-visible {
+    outline: 2px solid var(--pico-primary-focus);
+    outline-offset: 1px;
+}
+
+/* コピーしたことを、画面の右下に短く表示する。空のときは表示しない */
+.records-copy-status {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 10;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--pico-border-radius);
+    background-color: var(--pico-contrast-background);
+    color: var(--pico-contrast-inverse);
+    font-size: 0.875rem;
+}
+
+.records-copy-status:empty {
+    display: none;
+}
+
+.records-sql {
+    font-family: var(--pico-font-family-monospace);
+}
+
+/* 「実行する」ボタンの横に、実行した時刻を並べる */
+.records-run {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.records-run button {
+    margin-bottom: 0;
+}
+
+.records-run [role="status"] {
+    color: var(--pico-muted-color);
+}
+
+.records-error {
+    white-space: pre-wrap;
+}
+
+/* 結果の表が横に長いときは、表の部分だけ横にスクロールする */
+.records-result {
+    overflow-x: auto;
+}
+
+.records-result table {
+    font-size: 0.875rem;
+}
+
+.records-result td,
+.records-result th {
+    white-space: nowrap;
+}
+
+.records-null {
+    color: var(--pico-muted-color);
+    font-style: italic;
+}
+
+@media (min-width: 1024px) {
+    body > main:has(.records-layout) {
+        max-width: 90rem;
+    }
+
+    .records-layout {
+        grid-template-columns: minmax(0, 1fr) 18rem;
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+            "title schema"
+            "main schema";
+        column-gap: 2rem;
+    }
+
+    /*
+     * 本文の上の余白（3rem）と同じ位置に固定する。スクロールする前も後も同じ位置にあるため、
+     * 一覧の高さを「画面の高さ − 上の余白 − 見出し − 下の余白」で決められる
+     */
+    .records-schema {
+        align-self: start;
+        position: sticky;
+        top: 3rem;
+    }
+
+    /* 見出しは固定し、その下だけをスクロールする。端まで来ても画面全体はスクロールさせない */
+    .records-schema-body {
+        /* 3rem（上の余白）+ 2rem（見出しと、その下の余白）+ 1rem（下の余白） */
+        max-height: calc(100vh - 6rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
