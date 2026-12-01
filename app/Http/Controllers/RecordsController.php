@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Records\QueryError;
 use App\Records\QueryResult;
+use App\Records\ReaderUnavailable;
 use App\Records\ReadOnlyQueryRunner;
 use App\Records\SampleQueries;
 use App\Records\SchemaReader;
@@ -27,7 +28,7 @@ class RecordsController extends Controller
         try {
             $tables = $schema->tables();
             $schemaError = null;
-        } catch (UnsafeReaderConnection $e) {
+        } catch (ReaderUnavailable|UnsafeReaderConnection $e) {
             $tables = [];
             $schemaError = $e->getMessage();
         }
