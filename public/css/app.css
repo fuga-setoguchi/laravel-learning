@@ -228,6 +228,8 @@ body > main {
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem;
+    /* ボタンの下の余白（Pico の既定）は外したため、その分を行の下にあける。下に続く結果・サンプルのクエリとの間隔 */
+    margin-bottom: var(--pico-spacing);
 }
 
 .records-run button {
