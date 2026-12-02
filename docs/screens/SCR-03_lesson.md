@@ -9,8 +9,8 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| Controller | `LessonController`（`show` / `read` / `recall` / `complete` / `completed`） |
-| ビュー | `resources/views/lessons/{pre-question,read,recall,completed}.blade.php` |
+| Controller | `LessonController`（`show` / `read` / `recall` / `complete` / `completed` / `view`） |
+| ビュー | `resources/views/lessons/{pre-question,read,recall,completed,view}.blade.php` |
 | 目的 | 事前の問い → 本文 → その場で思い出す → 完了 を、段階ごとの画面で進める |
 
 | 段階 | メソッド・パス | 名前 |
@@ -20,6 +20,7 @@
 | 3 その場で思い出す | `GET /lessons/{lesson}/recall` | `lessons.recall` |
 | 完了処理 | `POST /lessons/{lesson}/complete` | `lessons.complete` |
 | 4 完了 | `GET /lessons/{lesson}/completed` | `lessons.completed` |
+| 読むだけ（段階の外） | `GET /lessons/{lesson}/view` | `lessons.view`（7章。検索 SCR-06 から開く） |
 
 - 引退したレッスン・存在しないidは、すべての段階で404
 - 段階1を飛ばすことはできない（事前の問いの回答は必須）。段階2以降のURLは、進行状況をサーバーに保存しないため直接アクセスできるが、段階2は `answer` がない場合に段階1へ戻す
@@ -130,3 +131,35 @@
 | 3 | 次のレッスン | SCR-01 と同じ規則の次のレッスン。なければ表示しない |
 
 - 未完了のレッスンでこのURLに直接アクセスした場合は、`lessons.show` へリダイレクトする
+
+## 7. 読むだけの画面（lessons.view）
+
+検索（[SCR-06](SCR-06_search.md)）の結果から開く、本文を読み返すための画面。段階（事前の問い → 本文 → 思い出す → 完了）の外にあり、問題は解かせず、何も記録しない。
+
+```
+┌──────────────────────────────────────────────┐
+│ 第3章 サービスコンテナと依存性の注入 / 3-2         │
+│ なぜコントローラーでnewせずに注入するのか           │ ← 段階の表示はしない
+│ ┌──────────────────────────────────────────┐ │
+│ │ まだ受講していないレッスンです。              │ │ ← 未完了のときだけ
+│ │ [事前の問いから受講する]                     │ │
+│ └──────────────────────────────────────────┘ │
+│ 対象: Laravel 13.x  出典: Service Container ↗  │
+│                                              │
+│ （本文 Markdown、コードはハイライト）              │
+└──────────────────────────────────────────────┘
+```
+
+| No | 項目 | 内容 |
+| --- | --- | --- |
+| 1 | 見出し | 共通の見出し（章・番号・タイトル）。段階の表示（`[1 事前の問い] > …`）はしない（`lesson-header` の `step` を指定しない） |
+| 2 | 未受講の案内 | 未完了（`lesson_progress` がない）なら「まだ受講していないレッスンです。」と、`lessons.show` へのリンク「事前の問いから受講する」。完了済みなら表示しない |
+| 3 | 対象バージョン・出典・補足資料 | 段階2 本文と同じ |
+| 4 | 本文 | `Markdown::toHtml(body)` |
+
+- 事前の問いの結果、「本文を閉じて思い出す」、想起カード・問題は表示しない
+- 開いても、完了状態・復習の状態は変わらない
+- 引退したレッスンは404（ほかの段階と同じ）
+- 左のメニューでは「カリキュラム」を選択中にする（`lessons.*`。[LAYOUT](LAYOUT_common.md) 3.1）
+- 段階2（`lessons.read`）の「事前の問いの回答は必須」の決まりは変えない。読むだけの画面は、検索から読み返すための別の入口として置く
+

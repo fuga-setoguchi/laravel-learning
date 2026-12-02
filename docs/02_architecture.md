@@ -93,7 +93,7 @@ app/
 ├── Http/
 │   ├── Middleware/EnsureLocalHost.php          # Host が 127.0.0.1 / localhost でなければ 400（6章）
 │   ├── Controllers/                            # HomeController, CurriculumController,
-│   │                                           # LessonController, ReviewController, RecordsController
+│   │                                           # LessonController, ReviewController, RecordsController, SearchController
 │   └── Requests/SubmitReviewAnswerRequest.php
 ├── Records/                                    # 学習記録（SQL）（SCR-05）
 │   ├── ReaderSession.php                       # 読み取り専用の接続で、トランザクション・時間の上限・接続先の確認・ロールバックを行う
@@ -102,6 +102,10 @@ app/
 │   ├── UnsafeReaderConnection.php / ReaderUnavailable.php  # 接続先がスーパーユーザー・別の DB だった、接続につなげなかった
 │   ├── SchemaReader.php / TableSchema.php / ColumnSchema.php  # テーブルと列の一覧（information_schema・pg_constraint）
 │   └── SampleQueries.php / SampleQuery.php     # サンプルのクエリ（見出しと SQL）
+├── Search/                                     # 検索（SCR-06）
+│   ├── LessonSearcher.php                      # キーワードを分け、DB で候補を絞り、PHP で確かめ直す
+│   ├── SnippetBuilder.php                      # 本文の文字を作り、キーワードの前後を抜き出して強調する（純粋なクラス）
+│   └── SearchHit.php                           # 1件の結果
 ├── View/
 │   ├── MenuItem.php                            # メニュー項目（メニュー名・ルート名・アイコン名・選択中にするルート名）
 │   └── Components/Sidebar.php / Icon.php       # 左のメニュー（項目の一覧を持つ）、インラインSVGのアイコン（LAYOUT）
@@ -113,8 +117,8 @@ app/
 resources/views/
 ├── layouts/app.blade.php                       # 共通レイアウト（左のメニュー + 本文。docs/screens/LAYOUT_common.md）
 ├── components/                                 # lesson-header（レッスンの見出しと段階）、markdown、lesson-sources（対象バージョンと出典）、code-block（コード）、review-question-source（出題中の問題のレッスン）、sidebar（左のメニュー）、icon（アイコン）
-├── home.blade.php / curriculum.blade.php / records.blade.php
-├── lessons/{pre-question,read,recall,completed}.blade.php
+├── home.blade.php / curriculum.blade.php / records.blade.php / search.blade.php
+├── lessons/{pre-question,read,recall,completed,view}.blade.php
 └── review/{question,result,done}.blade.php
 content/
 ├── chapters.yaml
@@ -146,6 +150,8 @@ content/
 | POST | `/review/answers` | `review.answers.store` | 回答の記録 → 選択式は `review.answers.show`、想起カードは `review.show` へ |
 | GET | `/review/answers/{reviewLog}` | `review.answers.show` | SCR-04 正誤と解説 |
 | GET | `/records` | `records` | SCR-05 学習記録（SQL）（`?sql=` で実行） |
+| GET | `/search` | `search` | SCR-06 検索（`?q=` で検索） |
+| GET | `/lessons/{lesson}/view` | `lessons.view` | SCR-03 読むだけの画面（検索から開く。何も記録しない） |
 
 - `{lesson}` は文字列の教材id（`ch03-l02`）で暗黙の結合を行う。引退したレッスンは404とする（ルートモデル結合で `active()` スコープを適用する）
 - 想定外のパス・存在しないidは404。Laravel標準のエラー画面を使う

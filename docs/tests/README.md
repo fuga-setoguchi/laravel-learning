@@ -7,8 +7,8 @@
 
 | 種類 | ツール | 対象 | 配置 |
 | --- | --- | --- | --- |
-| 単体テスト | Pest | ReviewScheduler、NextQuestionPicker、ChoiceShuffler、Enum の変換、LessonFileParser | `tests/Unit/` |
-| 機能テスト | Pest | CMD-01（コマンド〜DB）、CMD-02（コマンド〜HTTP。HTTP クライアントは偽物にする）、SCR-01〜05・LAYOUT（HTTPリクエスト〜DB・HTML）、CompleteLesson、RecordReviewAnswer、ReviewQueue | `tests/Feature/` |
+| 単体テスト | Pest | ReviewScheduler、NextQuestionPicker、ChoiceShuffler、Enum の変換、LessonFileParser、SnippetBuilder（検索の抜き出しと強調） | `tests/Unit/` |
+| 機能テスト | Pest | CMD-01（コマンド〜DB）、CMD-02（コマンド〜HTTP。HTTP クライアントは偽物にする）、SCR-01〜06・LAYOUT（HTTPリクエスト〜DB・HTML）、CompleteLesson、RecordReviewAnswer、ReviewQueue | `tests/Feature/` |
 | 環境テスト | Pest | ENV-T01〜03（5章）。`migrate:fresh` を実際に実行するため `RefreshDatabase` を使わない | `tests/Environment/` |
 
 ブラウザテスト（JavaScriptの実行）は行わない。画面はJavaScriptに依存しないため、HTTPレスポンスのHTMLで検証できる。学習記録の画面のコピー（SCR-05 4.1.2）は、コピーするボタンと値が HTML にあることだけを確かめ、クリップボードへの書き込みは手で確かめる。
@@ -41,6 +41,7 @@
 | [SCR-03_test.md](SCR-03_test.md) | レッスン |
 | [SCR-04_test.md](SCR-04_test.md) | 復習 |
 | [SCR-05_test.md](SCR-05_test.md) | 学習記録（SQL） |
+| [SCR-06_test.md](SCR-06_test.md) | 検索 |
 | [LAYOUT_test.md](LAYOUT_test.md) | 共通レイアウト（左のメニュー） |
 
 ## 5. 環境
