@@ -25,6 +25,7 @@
 │ [▯] カリキュラム │                                     │
 │ [↻] 復習        │                                     │
 │ [≡] 学習記録     │                                     │
+│ [⌕] 検索        │                                     │
 │                │                                     │
 │ （画面の高さに  │                                     │
 │   固定）        │                                     │
@@ -65,6 +66,7 @@
 | 2 | カリキュラム | `book` | `curriculum` | `curriculum`、`lessons.*`（レッスンはカリキュラムから開くため） |
 | 3 | 復習 | `review` | `review.show` | `review.*` |
 | 4 | 学習記録 | `database` | `records` | `records` |
+| 5 | 検索 | `search` | `search` | `search` |
 
 ## 4. メニューの持ち方
 
