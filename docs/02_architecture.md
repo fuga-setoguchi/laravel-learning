@@ -33,7 +33,7 @@
 | 領域 | 採用技術 | バージョン | 用途 |
 | --- | --- | --- | --- |
 | 言語 | PHP | 8.4（ローカルの版に合わせる。CIも8.4） | |
-| フレームワーク | Laravel | 13.x（13.42） | |
+| フレームワーク | Laravel | 13.x（13.45） | |
 | DB | PostgreSQL（Docker、`postgres:18`） | 18.x | 学習用・開発用・テスト用でデータベースを分ける（4章） |
 | コンテナ | Docker Compose | | DBのみ（`compose.yaml`） |
 | 画面 | Blade + Bladeコンポーネント | Laravel同梱 | |
