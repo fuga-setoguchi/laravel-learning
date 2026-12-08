@@ -9,6 +9,9 @@ use App\Enums\QuestionType;
 use App\Models\Lesson;
 use App\Models\Question;
 use App\Review\ChoiceShuffler;
+use App\Search\HtmlHighlighter;
+use App\Search\LessonSearcher;
+use App\Support\Markdown;
 use App\ValueObjects\Choice;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -94,6 +97,28 @@ class LessonController extends Controller
             // 完了処理の直後だけ件数を表示する（再読み込み・直接アクセスでは表示しない）
             'registeredCount' => is_int($registeredCount) ? $registeredCount : null,
             'nextLesson' => Lesson::nextToStudy()?->load('chapter'),
+        ]);
+    }
+
+    /**
+     * 読むだけの画面（docs/screens/SCR-03_lesson.md 7章）。検索（SCR-06）から開く。
+     * 段階の外にあり、問題は解かせず、何も記録しない
+     */
+    public function view(Request $request, Lesson $lesson, LessonSearcher $searcher, HtmlHighlighter $highlighter): View
+    {
+        $lesson->load(['chapter', 'sources', 'references', 'progress']);
+
+        // 検索から開いたとき（?q= が検索したキーワード）は、検索結果に戻るリンクを出し、本文のキーワードを強調する（7.1）
+        $query = $request->query('q');
+        $query = is_string($query) ? mb_trim($query) : '';
+        $fromSearch = $query !== '' && mb_strlen($query) <= LessonSearcher::MAX_LENGTH;
+
+        $body = Markdown::toHtml($lesson->body);
+
+        return view('lessons.view', [
+            'lesson' => $lesson,
+            'body' => $fromSearch ? $highlighter->highlight($body, $searcher->keywords($query)) : $body,
+            'backToSearch' => $fromSearch ? route('search', ['q' => $query]) : null,
         ]);
     }
 }

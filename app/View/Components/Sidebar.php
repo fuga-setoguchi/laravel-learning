@@ -19,9 +19,11 @@ final class Sidebar extends Component
     {
         return [
             new MenuItem('ホーム', 'home', 'home', ['home']),
-            new MenuItem('カリキュラム', 'curriculum', 'book', ['curriculum', 'lessons.*']),
+            // 読むだけの画面（lessons.view）は検索から開くため、カリキュラムではなく検索を選択中にする
+            new MenuItem('カリキュラム', 'curriculum', 'book', ['curriculum', 'lessons.show', 'lessons.read', 'lessons.recall', 'lessons.completed']),
             new MenuItem('復習', 'review.show', 'review', ['review.*']),
             new MenuItem('学習記録', 'records', 'database', ['records']),
+            new MenuItem('検索', 'search', 'search', ['search', 'lessons.view']),
         ];
     }
 

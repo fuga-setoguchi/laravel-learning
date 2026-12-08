@@ -105,6 +105,7 @@ app/
 ├── Search/                                     # 検索（SCR-06）
 │   ├── LessonSearcher.php                      # キーワードを分け、DB で候補を絞り、PHP で確かめ直す
 │   ├── SnippetBuilder.php                      # 本文の文字を作り、キーワードの前後を抜き出して強調する（純粋なクラス）
+│   ├── HtmlHighlighter.php                     # 読むだけの画面で、本文の HTML の文字の部分のキーワードを <mark> で囲む（純粋なクラス）
 │   └── SearchHit.php                           # 1件の結果
 ├── View/
 │   ├── MenuItem.php                            # メニュー項目（メニュー名・ルート名・アイコン名・選択中にするルート名）

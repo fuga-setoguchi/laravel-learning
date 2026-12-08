@@ -37,15 +37,19 @@ function menuItems(string $html): array
     return $items;
 }
 
-it('LAYOUT-T01 メニューに、ホーム・カリキュラム・復習・学習記録がこの順でリンクとして表示される', function (): void {
+it('LAYOUT-T01 メニューに、ホーム・カリキュラム・復習・学習記録・検索がこの順でリンクとして表示される', function (): void {
     $items = menuItems($this->get(route('home'))->assertOk()->getContent() ?: '');
 
-    expect(array_column($items, 'label'))->toBe(['ホーム', 'カリキュラム', '復習', '学習記録'])
-        ->and(array_column($items, 'href'))->toBe([route('home'), route('curriculum'), route('review.show'), route('records')]);
+    expect(array_column($items, 'label'))->toBe(['ホーム', 'カリキュラム', '復習', '学習記録', '検索'])
+        ->and(array_column($items, 'href'))->toBe([route('home'), route('curriculum'), route('review.show'), route('records'), route('search')]);
 });
 
 it('LAYOUT-T02 今いる画面の項目だけが選択中になる', function (string $page, string $current): void {
-    $url = $page === 'lesson' ? route('lessons.show', Lesson::factory()->create()) : route($page);
+    $url = match ($page) {
+        'lesson' => route('lessons.show', Lesson::factory()->create()),
+        'lesson-view' => route('lessons.view', ['lesson' => Lesson::factory()->create(), 'q' => 'Laravel']),
+        default => route($page),
+    };
 
     $items = menuItems($this->get($url)->assertOk()->getContent() ?: '');
     $currentLabels = array_column(array_filter($items, fn (array $item): bool => $item['current']), 'label');
@@ -57,6 +61,8 @@ it('LAYOUT-T02 今いる画面の項目だけが選択中になる', function (s
     'レッスン' => ['lesson', 'カリキュラム'],
     '復習' => ['review.show', '復習'],
     '学習記録' => ['records', '学習記録'],
+    '検索' => ['search', '検索'],
+    '読むだけの画面' => ['lesson-view', '検索'],
 ]);
 
 it('LAYOUT-T03 メニュー項目ごとに、読み上げないアイコンが表示される', function (): void {

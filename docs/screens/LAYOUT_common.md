@@ -63,10 +63,10 @@
 | 順 | メニュー名 | アイコン | リンク先 | 選択中にする画面（ルート名） |
 | --- | --- | --- | --- | --- |
 | 1 | ホーム | `home` | `home` | `home` |
-| 2 | カリキュラム | `book` | `curriculum` | `curriculum`、`lessons.*`（レッスンはカリキュラムから開くため） |
+| 2 | カリキュラム | `book` | `curriculum` | `curriculum`、レッスンの各段階（`lessons.show`・`lessons.read`・`lessons.recall`・`lessons.completed`。レッスンはカリキュラムから開くため） |
 | 3 | 復習 | `review` | `review.show` | `review.*` |
 | 4 | 学習記録 | `database` | `records` | `records` |
-| 5 | 検索 | `search` | `search` | `search` |
+| 5 | 検索 | `search` | `search` | `search`、`lessons.view`（読むだけの画面は検索から開くため。[SCR-03](SCR-03_lesson.md) 7章） |
 
 ## 4. メニューの持ち方
 

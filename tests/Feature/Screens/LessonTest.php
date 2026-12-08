@@ -212,3 +212,73 @@ it('SCR-03-T15 補足資料は、出典の下に「参考（経緯・背景）�
         ->assertSeeInOrder(['Service Container', '参考（経緯・背景）', 'Laravel 11 Release Notes'])
         ->assertSee('<a href="https://laravel.com/docs/11.x/releases" target="_blank" rel="noopener noreferrer">Laravel 11 Release Notes</a>', false);
 });
+
+it('SCR-03-T16 完了済みのレッスンを読むだけの画面で開くと、本文と出典だけを表示する', function (): void {
+    LessonProgress::factory()->for($this->lesson)->create();
+    Question::factory()->for($this->lesson)->create(['prompt' => '想起カードの問い']);
+
+    $this->get(route('lessons.view', $this->lesson))
+        ->assertOk()
+        ->assertSee('なぜコントローラーでnewせずに注入するのか')
+        ->assertSee('本文の内容です。')
+        ->assertSee('Laravel 13.x')
+        ->assertDontSee('aria-label="レッスンの段階"', false)
+        ->assertDontSee('事前の問い:')
+        ->assertDontSee('本文を閉じて思い出す')
+        ->assertDontSee('想起カードの問い')
+        ->assertDontSee('まだ受講していないレッスンです。');
+});
+
+it('SCR-03-T17 未完了のレッスンを読むだけの画面で開くと、事前の問いからの受講を案内する', function (): void {
+    $this->get(route('lessons.view', $this->lesson))
+        ->assertOk()
+        ->assertSee('まだ受講していないレッスンです。')
+        ->assertSee('href="'.route('lessons.show', $this->lesson).'"', false);
+});
+
+it('SCR-03-T18 読むだけの画面を開いても、完了・復習の状態は変わらない', function (): void {
+    $this->get(route('lessons.view', $this->lesson))->assertOk();
+
+    expect(LessonProgress::count())->toBe(0)
+        ->and(ReviewState::count())->toBe(0);
+});
+
+it('SCR-03-T19 引退したレッスンの読むだけの画面は 404', function (): void {
+    $retired = Lesson::factory()->retired()->create();
+
+    $this->get(route('lessons.view', $retired))->assertNotFound();
+});
+
+it('SCR-03-T20 検索から開いたときだけ、検索結果に戻るリンクを上と下に出す', function (): void {
+    $back = e(route('search', ['q' => '結合 解決']));
+
+    $content = $this->get(route('lessons.view', ['lesson' => $this->lesson, 'q' => '結合 解決']))
+        ->assertOk()
+        ->assertSee('← 検索結果に戻る')
+        ->getContent() ?: '';
+    expect(substr_count($content, 'href="'.$back.'"'))->toBe(2);
+
+    foreach ([[], ['q' => str_repeat('あ', 101)]] as $query) {
+        $this->get(route('lessons.view', ['lesson' => $this->lesson, ...$query]))
+            ->assertOk()
+            ->assertDontSee('検索結果に戻る');
+    }
+});
+
+it('SCR-03-T21 検索から開くと、本文のキーワードをすべて強調し、最初の一致へ移れるようにする', function (): void {
+    $this->lesson->update([
+        'title' => 'サービスコンテナとは',
+        'body' => "## 概念\n\nサービスコンテナは便利です。\n\nもう一度、サービスコンテナの話。\n",
+    ]);
+
+    $content = $this->get(route('lessons.view', ['lesson' => $this->lesson, 'q' => 'サービスコンテナ']))
+        ->assertOk()
+        ->assertSee('<h1>サービスコンテナとは</h1>', false)
+        ->getContent() ?: '';
+
+    expect(substr_count($content, '<mark'))->toBe(2)
+        ->and(substr_count($content, 'id="search-hit"'))->toBe(1)
+        ->and($content)->toContain('<mark id="search-hit">サービスコンテナ</mark>は便利です。');
+
+    $this->get(route('lessons.view', $this->lesson))->assertDontSee('<mark', false);
+});
