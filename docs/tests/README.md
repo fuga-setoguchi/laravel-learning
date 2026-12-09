@@ -7,7 +7,7 @@
 
 | 種類 | ツール | 対象 | 配置 |
 | --- | --- | --- | --- |
-| 単体テスト | Pest | ReviewScheduler、NextQuestionPicker、ChoiceShuffler、Enum の変換、LessonFileParser、SnippetBuilder（検索の抜き出しと強調） | `tests/Unit/` |
+| 単体テスト | Pest | ReviewScheduler、NextQuestionPicker、ChoiceShuffler、Enum の変換、LessonFileParser、SnippetBuilder・HtmlHighlighter（検索の抜き出しと強調） | `tests/Unit/` |
 | 機能テスト | Pest | CMD-01（コマンド〜DB）、CMD-02（コマンド〜HTTP。HTTP クライアントは偽物にする）、SCR-01〜06・LAYOUT（HTTPリクエスト〜DB・HTML）、CompleteLesson、RecordReviewAnswer、ReviewQueue | `tests/Feature/` |
 | 環境テスト | Pest | ENV-T01〜03（5章）。`migrate:fresh` を実際に実行するため `RefreshDatabase` を使わない | `tests/Environment/` |
 
