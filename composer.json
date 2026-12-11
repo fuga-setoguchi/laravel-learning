@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "fuga-setoguchi/laravel-learning",
+    "name": "stgcfg/laravel-learning",
     "type": "project",
     "description": "Laravelの概念と設計判断を、想起練習と分散学習で身につけるための自分専用の教材アプリ",
     "keywords": [
