@@ -1,5 +1,12 @@
 # Laravel学習アプリ
 
+[![CI](https://github.com/stgcfg/laravel-learning/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stgcfg/laravel-learning/actions/workflows/ci.yml)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13.46-FF2D20?logo=laravel&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![Pest](https://img.shields.io/badge/Pest-5.3-F472B6)
+![Larastan](https://img.shields.io/badge/Larastan-level%20max-2563EB)
+
 Laravelの概念・設計判断・ベストプラクティスを、想起練習と分散学習で身につけるための自分専用の教材アプリ。ローカル環境でのみ使う。
 
 - 計画・設計: [docs/](docs/)（[プロジェクト計画書](docs/00_project-plan.md)から読む）
@@ -10,93 +17,32 @@ Laravelの概念・設計判断・ベストプラクティスを、想起練習�
 
 ## 必要なもの
 
-- PHP 8.4 以上（pdo_pgsql）
-- Composer
-- Docker（DBの PostgreSQL のみ。PHPはローカルで動かす）
+PHP 8.4 以上（pdo_pgsql）、Composer、Docker（DBの PostgreSQL のみ）。Node.js は不要。
 
-Node.jsは不要。
-
-## セットアップ
+## 使い方
 
 ```bash
-composer setup   # 依存関係、.env、DBのボリューム作成、PostgreSQLの起動、マイグレーション
-make serve
+composer setup   # 初回のみ。依存関係、.env、DBの起動、マイグレーション
+make start       # DBを起動して、サーバーを起動する → http://127.0.0.1:8000
+make check       # 整形チェック・静的解析・テスト（DBの起動が必要）
+make             # コマンドの一覧
 ```
 
-ブラウザで http://127.0.0.1:8000 を開く。
-
-## 毎日の起動
+開発中の動作確認は、開発用DB（`learning_dev`）を使う `make serve-dev`（:8001）で行う。初回の準備:
 
 ```bash
-make start   # DBを起動して、学習用のサーバーを起動する
+cp .env.dev.example .env.dev && php artisan key:generate --env=dev && php artisan migrate --env=dev
 ```
 
-## よく使うコマンド
+## 学習記録を守る
 
-`make`（`make help`）で一覧を表示する。
+学習記録は、PostgreSQL のデータベース `learning` にある。次のコマンドは記録を消すため実行しない。
 
-| コマンド | すること |
-| --- | --- |
-| `make start` | DBを起動して、学習用のサーバーを起動する（`make up` → `make serve`） |
-| `make up` | DB（PostgreSQL）を起動し、使えるようになるまで待つ |
-| `make serve` | 学習用のサーバーを起動する |
-| `make serve-dev` | 開発用DBで動作確認のサーバーを起動する |
-| `make backup` | 学習用DBをバックアップする |
-| `make import` | バックアップしてから、教材を学習用DBに取り込む |
-| `make import-check` | 教材をテスト用DBで検証する（学習用DBは変更しない） |
-| `make check` | 整形チェック・静的解析・テストをすべて実行する |
+- `docker compose down -v`、`docker volume rm laravel-learning-pgdata`、`docker volume prune -a`
+- 学習用DBでの `migrate:fresh` などの作り直し（`LEARNING_DB_PROTECTED=true` で禁止している）
+- `php artisan config:cache`（テストが学習用DBに向く）
 
-学習記録を消すコマンドは、Makefile に入れない。
-
-## データベース
-
-学習記録を消さないため、1つの PostgreSQL の中で用途ごとにデータベースを分けている（[方式設計書 4章](docs/02_architecture.md)）。
-
-| 用途 | 起動 | 環境ファイル | データベース |
-| --- | --- | --- | --- |
-| 学習 | `make serve` | `.env` | `learning` |
-| 開発中の動作確認 | `make serve-dev` | `.env.dev` | `learning_dev` |
-| 自動テスト | `make check`（テストだけなら `composer test`） | `phpunit.xml` | `testing` |
-
-- データは外部ボリューム `laravel-learning-pgdata` に保存する。`docker compose down -v` では消えない
-- 次のコマンドは実行しない（学習記録が消える）
-  - `docker volume rm laravel-learning-pgdata`、`docker volume prune -a`
-  - 学習用DBでの `migrate:fresh`・`migrate:refresh`・`migrate:reset`・`migrate:rollback`・`db:wipe`（`LEARNING_DB_PROTECTED=true` で禁止している）
-- `php artisan config:cache` は使わない（テストが学習用DBに向く。テストには安全装置があるが、そもそも使わない）
-
-開発用DBの準備:
-
-```bash
-cp .env.dev.example .env.dev
-php artisan key:generate --env=dev
-php artisan migrate --env=dev
-```
-
-## バックアップ
-
-週1回と、`migrate` の実行前に行う。`make import` は、取り込みの前に自動でバックアップする。バックアップ先はリポジトリの外にする。
-
-```bash
-make backup   # iCloud Drive の laravel-learning-backup に learning-YYYYMMDD.dump を保存する
-make backup BACKUP_DIR=<保存先>   # 保存先を変える
-```
-
-復元:
-
-```bash
-docker compose exec -T db pg_restore -U app -d learning --clean --if-exists < <バックアップファイル>
-```
-
-## 品質チェック
-
-テストの前に `make up` でDBを起動しておく。
-
-```bash
-make check   # 次の3つをまとめて実行する
-composer lint      # Pint（整形チェック）。composer format で整形
-composer analyse   # Larastan（level max）
-composer test      # Pest
-```
+バックアップは `make backup`（週1回と `migrate` の前）。DBの分け方・復元の手順は [方式設計書 4章](docs/02_architecture.md) を参照。
 
 ## ライセンス
 
